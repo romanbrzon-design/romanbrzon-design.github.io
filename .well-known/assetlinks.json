@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "cz.chytrolinci.app",
+    "sha256_cert_fingerprints": [
+      "F8:47:BF:6B:AA:1B:FE:A0:29:32:29:3C:0E:68:C3:10:88:77:84:99:DD:DF:84:99:94:F5:0C:33:14:F3:2C:76"
+    ]
+  }
+}]
