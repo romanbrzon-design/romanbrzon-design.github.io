@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rodinná stránka</title>
+<style>:root{color-scheme:light dark;--bg:#e9eeea;--sf:#fff;--ink:#1c2723;--mut:#55635d;--ln:#85948c;--ac:#1d5a4c;--act:#fff;--er:#a3213a}@media(prefers-color-scheme:dark){:root{--bg:#141b18;--sf:#1f2925;--ink:#e8eeea;--mut:#a5b3ac;--ln:#6c7f76;--ac:#8ed0bd;--act:#10201b;--er:#ff9dac}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}form{background:var(--sf);padding:28px;border-radius:12px;width:100%;max-width:400px}h1{font-size:26px;line-height:1.2;margin:0 0 8px}p{margin:0 0 20px;color:var(--mut)}label{display:block;font-weight:600}input[type=text]{width:100%;font:22px ui-monospace,monospace;padding:12px;margin:6px 0 16px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink)}.z{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.z input{width:22px;height:22px}button{width:100%;font:600 19px system-ui,sans-serif;padding:13px;margin-top:12px;border:0;border-radius:8px;background:var(--ac);color:var(--act);cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}#m{min-height:27px;margin:14px 0 0;color:var(--er)}</style></head>
+<body><form id="f"><h1>Rodinná stránka</h1><p>Zadejte heslo, které jste dostali s odkazem.</p><label for="h">Heslo</label><input id="h" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><label class="z"><input id="z" type="checkbox" checked>Pamatovat si heslo na tomto zařízení</label><button id="b">Otevřít</button><p id="m" role="status"></p></form>
+<script>(()=>{const $=i=>document.getElementById(i),LS='zamek:'+location.pathname,N=1000000;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),to64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));let bal;
+const stah=()=>bal||(bal=fetch('data.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('net');return r.arrayBuffer()}).catch(e=>{bal=null;throw Error('net')}));
+const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+async function klic(h,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(h.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:N},k,256)}
+async function otevri(raw){const d=await stah(),k=await imp(raw);return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28))}
+function ukaz(buf){const v=new DataView(buf),n=v.getUint32(0),hl=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),u={};let o=4+n,html,data;
+ for(const [j,l] of hl){const c=new Uint8Array(buf,o,l);o+=l;if(j==='index.html')html=new TextDecoder().decode(c);else if(j==='data.json')data=new TextDecoder().decode(c);else u[j]=URL.createObjectURL(new Blob([c],{type:'image/jpeg'}))}
+ window.__rd={data:JSON.parse(data),u};for(const z of window.__rd.data.zaznamy)for(const q of['i','str'])if(z[q])z[q]=u[z[q]];
+ document.open();document.write(html);document.close()}
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='';$('b').textContent='Otevírám…';
+ try{const d=await stah(),raw=await klic($('h').value,d.slice(0,16)),p=await otevri(raw);try{$('z').checked?localStorage.setItem(LS,to64(raw)):localStorage.removeItem(LS)}catch{}ukaz(p)}
+ catch(x){$('m').textContent=x.message==='net'?'Stránku se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.':'Heslo nesouhlasí. Zkuste ho opsat znovu.';$('b').disabled=false;$('b').textContent='Otevřít';$('h').focus()}};
+let s;try{s=localStorage.getItem(LS)}catch{}if(s)otevri(b64(s)).then(ukaz).catch(e=>{if(e.message!=='net')try{localStorage.removeItem(LS)}catch{}});
+})()</script></body></html>
