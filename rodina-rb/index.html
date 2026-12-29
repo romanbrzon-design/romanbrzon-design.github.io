@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Rodinná stránka</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:18px/1.5 system-ui,sans-serif;background:light-dark(#f1e6ee,#1d1219);color:light-dark(#241019,#f3e8ef)}
+form{width:min(340px,86vw);display:grid;gap:12px}h1{font-size:26px;margin:0}input,button{font:inherit;padding:12px 14px;border-radius:6px;border:1px solid #8b5a78;box-sizing:border-box;width:100%}button{background:#7a1f55;color:#fff;border-color:#7a1f55;cursor:pointer}button:disabled{opacity:.7}p{margin:0;min-height:27px}</style></head>
+<body><form id="f"><h1>Rodinná stránka</h1><label for="h">Heslo</label><input id="h" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus><button id="b">Otevřít</button><p id="s" role="status"></p></form>
+<script>
+const $=i=>document.getElementById(i),bin=fetch('obsah.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('net');return r.arrayBuffer()});bin.catch(()=>{});
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('s').textContent='Otevírám…';let d;
+try{d=new Uint8Array(await bin)}catch{$('s').textContent='Stránku se nepodařilo stáhnout. Obnovte ji a zkuste to znovu.';$('b').disabled=false;return}
+try{const c=crypto.subtle,k=await c.importKey('raw',new TextEncoder().encode($('h').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']),a=await c.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:1500000},k,{name:'AES-GCM',length:256},false,['decrypt']),t=new TextDecoder().decode(await c.decrypt({name:'AES-GCM',iv:d.slice(16,28)},a,d.slice(28)));
+document.open();document.write(t);document.close()}catch{$('s').textContent='Heslo nesedí, zkuste to znovu.';$('b').disabled=false;$('h').select()}};
+</script></body></html>
