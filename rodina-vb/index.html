@@ -9,10 +9,9 @@ const stah=()=>bal||(bal=fetch('data.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)
 const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 async function klic(h,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(h.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:N},k,256)}
 async function otevri(raw){const d=await stah(),k=await imp(raw);return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28))}
-function ukaz(buf){const v=new DataView(buf),n=v.getUint32(0),hl=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),u={};let o=4+n,html,data;
- for(const [j,l] of hl){const c=new Uint8Array(buf,o,l);o+=l;if(j==='index.html')html=new TextDecoder().decode(c);else if(j==='data.json')data=new TextDecoder().decode(c);else u[j]=URL.createObjectURL(new Blob([c],{type:'image/jpeg'}))}
- window.__rd={data:JSON.parse(data),u};for(const z of window.__rd.data.zaznamy)for(const q of['i','str'])if(z[q])z[q]=u[z[q]];
- document.open();document.write(html);document.close()}
+function ukaz(buf){const v=new DataView(buf),n=v.getUint32(0),hl=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),u={},T={jpg:'image/jpeg',png:'image/png',pdf:'application/pdf'};let o=4+n,html,st;
+ for(const [j,l] of hl){const c=new Uint8Array(buf,o,l);o+=l;if(j==='index.html')html=new TextDecoder().decode(c);else if(j==='stranky.json')st=JSON.parse(new TextDecoder().decode(c));else u[j]=URL.createObjectURL(new Blob([c],{type:T[j.split('.').pop()]||'application/octet-stream'}))}
+ window.__rd={stranky:st,u};document.open();document.write(html);document.close()}
 $('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='';$('b').textContent='Otevírám…';
  try{const d=await stah(),raw=await klic($('h').value,d.slice(0,16)),p=await otevri(raw);try{$('z').checked?localStorage.setItem(LS,to64(raw)):localStorage.removeItem(LS)}catch{}ukaz(p)}
  catch(x){$('m').textContent=x.message==='net'?'Stránku se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.':'Heslo nesouhlasí. Zkuste ho opsat znovu.';$('b').disabled=false;$('b').textContent='Otevřít';$('h').focus()}};
